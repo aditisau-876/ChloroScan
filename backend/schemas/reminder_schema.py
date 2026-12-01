@@ -13,6 +13,7 @@ class ReminderCreate(BaseModel):
     notes: Optional[str] = None
 
 
+
 class ReminderResponse(BaseModel):
     id: int
     plant_name: str
@@ -27,3 +28,4 @@ class ReminderResponse(BaseModel):
 
     class Config:
         from_attributes = True
+                
