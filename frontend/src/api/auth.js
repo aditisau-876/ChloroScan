@@ -1,58 +1,87 @@
+
 import axios from "axios";
 
 const API = axios.create({
   baseURL: "https://chloroscan-y5cl.onrender.com",
 });
 
-export const signup = (data) => {return API.post("/auth/signup", data);};
+const authHeaders = () => ({
+  Authorization: `Bearer ${localStorage.getItem("token")}`,
+});
 
-export const login = (data) => {return API.post("/auth/login", data);};
-export const googleLogin = (token) => {return API.post("/auth/google", {token});};
+export const signup = (data) => API.post("/auth/signup", data);
 
-export const checkPlant = (plantId) => {
-    return API.get(`/myplants/check/${plantId}`,{headers: {Authorization:`Bearer ${localStorage.getItem("token")}`}});};
+export const login = (data) => API.post("/auth/login", data);
 
-export const addPlant = (plantId) => {
-    return API.post(`/myplants/${plantId}`,{},{headers: {Authorization:`Bearer ${localStorage.getItem("token")}`}});
-  };
+export const googleLogin = (token) =>
+  API.post("/auth/google", { token });
 
-export const removePlant = (plantId) => {
-    return API.delete(`/myplants/${plantId}`,{headers: {Authorization:`Bearer ${localStorage.getItem("token")}`}});
-};
-
-export const getMyPlants = () => {
-    return API.get("/myplants",{headers: {Authorization:`Bearer ${localStorage.getItem("token")}`}});
-};
-
-export const searchPlants = (query) => {
-    return API.get(`/plants/search?query=${encodeURIComponent(query)}`,{headers: {Authorization: `Bearer ${localStorage.getItem("token")}`}});
-};
-export const createReminder = (data) => {
-  return API.post("/reminders/", data, {headers: {Authorization: `Bearer ${localStorage.getItem("token")}`,},
+export const checkPlant = (plantId) =>
+  API.get(`/myplants/check/${plantId}`, {
+    headers: authHeaders(),
   });
-};
-export const getReminders = () => {
-  return API.get("/reminders/", {headers: {Authorization: `Bearer ${localStorage.getItem("token")}`,},
-  });
-  };
-export const completeReminder = (id) => {
-  return API.put(`/reminders/${id}/complete`, {}, {headers: {Authorization: `Bearer ${localStorage.getItem("token")}`,},
-  });
-};
 
-export const getDashboardReminder = () => {
-  return API.get("/reminders/dashboard", {headers: {Authorization: `Bearer ${localStorage.getItem("token")}`,},
+export const addPlant = (plantId) =>
+  API.post(`/myplants/${plantId}`, {}, {
+    headers: authHeaders(),
   });
-};
 
-export const deleteReminder = (id) => {
-  return API.delete(`/reminders/${id}`, {headers: {Authorization: `Bearer ${localStorage.getItem("token")}`,},
+export const removePlant = (plantId) =>
+  API.delete(`/myplants/${plantId}`, {
+    headers: authHeaders(),
   });
-};
+
+export const getMyPlants = () =>
+  API.get("/myplants", {
+    headers: authHeaders(),
+  });
+
+export const searchPlants = (query) =>
+  API.get(`/plants/search?query=${encodeURIComponent(query)}`, {
+    headers: authHeaders(),
+  });
+
+export const createReminder = (data) =>
+  API.post("/reminders/", data, {
+    headers: authHeaders(),
+  });
+
+export const getReminders = () =>
+  API.get("/reminders/", {
+    headers: authHeaders(),
+  });
+
+export const completeReminder = (id) =>
+  API.put(`/reminders/${id}/complete`, {}, {
+    headers: authHeaders(),
+  });
+
+export const getDashboardReminder = () =>
+  API.get("/reminders/dashboard", {
+    headers: authHeaders(),
+  });
+
+export const deleteReminder = (id) =>
+  API.delete(`/reminders/${id}`, {
+    headers: authHeaders(),
+  });
 
 export const getWeatherAdvice = (lat, lon) =>
-    API.get(`/weather-advice/${lat}/${lon}`);
+  API.get(`/weather-advice/${lat}/${lon}`);
 
-export const getRecommendedPlants = (lat, lon) => {
-  return API.get(`/recommended-plants/${lat}/${lon}`);
+export const getRecommendedPlants = (lat, lon) =>
+  API.get(`/recommended-plants/${lat}/${lon}`);
+
+// PLANT DISEASE DETECTION
+export const predictDisease = (imageFile, organ = "auto") => {
+  const formData = new FormData();
+
+  formData.append("file", imageFile);
+  formData.append("organ", organ);
+
+  return API.post("/disease/predict", formData, {
+    headers: {
+      ...authHeaders(),
+    },
+  });
 };
